@@ -1,0 +1,169 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import LabelEncoder, MinMaxScaler
+from sklearn.decomposition import PCA
+
+# -------------------------------
+# LOAD DATASETS
+# -------------------------------
+df1 = pd.read_csv("data set 1.csv")
+df2 = pd.read_csv("data set 2.csv")
+df3 = pd.read_csv("data set 3.csv")
+
+# -------------------------------
+# DOT PLOT (Dataset 1)
+# -------------------------------
+plt.figure(figsize=(8,5))
+plt.scatter(df1["StudentID"], df1["Attendance"])
+plt.xlabel("Student ID")
+plt.ylabel("Attendance")
+plt.title("Dot Plot of Student Attendance")
+plt.show()
+
+# -------------------------------
+# SCATTER PLOT (Dataset 2)
+# -------------------------------
+plt.figure(figsize=(8,5))
+plt.scatter(df2["StudyHours"], df2["StressLevel"])
+plt.xlabel("Study Hours")
+plt.ylabel("Stress Level")
+plt.title("Scatter Plot: Study Hours vs Stress Level")
+plt.show()
+
+# -------------------------------
+# SCATTER PLOT (Dataset 3)
+# -------------------------------
+x_column = "ClarityScore"
+y_column = "InteractionScore"
+
+plt.figure(figsize=(8,6))
+plt.scatter(df3[x_column], df3[y_column], alpha=0.7)
+plt.title(f"Scatter Plot of {y_column} vs {x_column}")
+plt.xlabel(x_column)
+plt.ylabel(y_column)
+plt.grid(True)
+plt.show()
+
+# -------------------------------
+# DATA CLEANING
+# -------------------------------
+def clean_columns(df):
+    df.columns = df.columns.str.strip().str.lower().str.replace(" ", "_")
+    return df
+
+def handle_missing(df):
+    num_cols = df.select_dtypes(include=["int64","float64"]).columns
+    df[num_cols] = df[num_cols].fillna(df[num_cols].mean())
+
+    cat_cols = df.select_dtypes(include=["object"]).columns
+    df[cat_cols] = df[cat_cols].fillna(df[cat_cols].mode().iloc[0])
+
+    return df
+
+# Standardize column names
+df1 = clean_columns(df1)
+df2 = clean_columns(df2)
+df3 = clean_columns(df3)
+
+# Remove duplicates
+df1 = df1.drop_duplicates()
+df2 = df2.drop_duplicates()
+df3 = df3.drop_duplicates()
+
+# Handle missing values
+df1 = handle_missing(df1)
+df2 = handle_missing(df2)
+df3 = handle_missing(df3)
+
+# Reset index
+df1.reset_index(drop=True, inplace=True)
+df2.reset_index(drop=True, inplace=True)
+df3.reset_index(drop=True, inplace=True)
+
+print("Cleaned Dataset 1:\n", df1.head())
+print("\nCleaned Dataset 2:\n", df2.head())
+print("\nCleaned Dataset 3:\n", df3.head())
+
+# -------------------------------
+# DATA INTEGRATION
+# -------------------------------
+df1.rename(columns={"studentid":"student_id"}, inplace=True)
+df2.rename(columns={"studentid":"student_id"}, inplace=True)
+df3.rename(columns={"studentid":"student_id"}, inplace=True)
+
+integrated_df = pd.merge(df1, df2, on="student_id", how="inner")
+final_integrated_df = pd.merge(integrated_df, df3, on="student_id", how="inner")
+
+final_integrated_df.reset_index(drop=True, inplace=True)
+
+print("\nIntegrated Dataset:")
+print(final_integrated_df.head())
+print("\nDataset Shape:", final_integrated_df.shape)
+
+# -------------------------------
+# DATA TRANSFORMATION
+# -------------------------------
+df = final_integrated_df
+
+categorical_cols = df.select_dtypes(include=["object"]).columns
+numerical_cols = df.select_dtypes(include=["int64","float64"]).columns
+numerical_cols = numerical_cols.drop("student_id", errors="ignore")
+
+# Encode categorical columns
+encoder = LabelEncoder()
+for col in categorical_cols:
+    df[col] = encoder.fit_transform(df[col])
+
+# Normalize numerical columns
+scaler = MinMaxScaler()
+df[numerical_cols] = scaler.fit_transform(df[numerical_cols])
+
+print("\nTransformed Dataset:")
+print(df.head())
+
+# -------------------------------
+# DATA REDUCTION (PCA)
+# -------------------------------
+student_id = df["student_id"]
+features = df.drop(columns=["student_id"])
+
+pca = PCA(n_components=5)
+reduced_data = pca.fit_transform(features)
+
+reduced_df = pd.DataFrame(
+    reduced_data,
+    columns=["PC1","PC2","PC3","PC4","PC5"]
+)
+
+reduced_df["student_id"] = student_id
+
+print("\nReduced Dataset:")
+print(reduced_df.head())
+
+print("\nExplained Variance Ratio:")
+print(pca.explained_variance_ratio_)
+
+# -------------------------------
+# FINAL VISUALIZATION
+# -------------------------------
+plt.figure(figsize=(8,5))
+plt.scatter(final_integrated_df.index, final_integrated_df["stresslevel"])
+plt.xlabel("Student Index")
+plt.ylabel("Stress Level")
+plt.title("Scatter Plot of Stress Level")
+plt.show()
+
+
+# Export dataset 1
+df1.to_csv("weka_dataset1.csv", index=False)
+
+# Export dataset 2
+df2.to_csv("weka_dataset2.csv", index=False)
+
+# Export dataset 3
+df3.to_csv("weka_dataset3.csv", index=False)
+
+# Export integrated dataset
+final_integrated_df.to_csv("weka_integrated_dataset.csv", index=False)
+
+print("Datasets exported successfully for WEKA!")
