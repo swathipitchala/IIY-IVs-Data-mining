@@ -1,0 +1,47 @@
+=== Run information ===
+
+Scheme:       weka.associations.Apriori -N 10 -T 0 -C 0.9 -D 0.05 -U 1.0 -M 0.1 -S -1.0 -c -1
+Relation:     weka_reduced_10_attributes
+Instances:    1100
+Attributes:   10
+              courserating_High
+              courserating_Low
+              courserating_Medium
+              attendance_High
+              attendance_Low
+              difficultylevel_High
+              difficultylevel_Low
+              coursecontentquality_High
+              coursecontentquality_Low
+              coursecontentquality_Medium
+=== Associator model (full training set) ===
+
+
+Apriori
+=======
+
+Minimum support: 0.75 (825 instances)
+Minimum metric <confidence>: 0.9
+Number of cycles performed: 5
+
+Generated sets of large itemsets:
+
+Size of set of large itemsets L(1): 4
+
+Size of set of large itemsets L(2): 5
+
+Size of set of large itemsets L(3): 2
+
+Best rules found:
+
+ 1. attendance_Low=False 1073 ==> attendance_High=True 1073    <conf:(1)> lift:(1.03) lev:(0.02) [26] conv:(26.34)
+ 2. attendance_High=True 1073 ==> attendance_Low=False 1073    <conf:(1)> lift:(1.03) lev:(0.02) [26] conv:(26.34)
+ 3. courserating_Medium=False attendance_Low=False 875 ==> attendance_High=True 875    <conf:(1)> lift:(1.03) lev:(0.02) [21] conv:(21.48)
+ 4. courserating_Medium=False attendance_High=True 875 ==> attendance_Low=False 875    <conf:(1)> lift:(1.03) lev:(0.02) [21] conv:(21.48)
+ 5. attendance_Low=False coursecontentquality_Medium=False 852 ==> attendance_High=True 852    <conf:(1)> lift:(1.03) lev:(0.02) [20] conv:(20.91)
+ 6. attendance_High=True coursecontentquality_Medium=False 852 ==> attendance_Low=False 852    <conf:(1)> lift:(1.03) lev:(0.02) [20] conv:(20.91)
+ 7. coursecontentquality_Medium=False 873 ==> attendance_High=True 852    <conf:(0.98)> lift:(1) lev:(0) [0] conv:(0.97)
+ 8. coursecontentquality_Medium=False 873 ==> attendance_Low=False 852    <conf:(0.98)> lift:(1) lev:(0) [0] conv:(0.97)
+ 9. coursecontentquality_Medium=False 873 ==> attendance_High=True attendance_Low=False 852    <conf:(0.98)> lift:(1) lev:(0) [0] conv:(0.97)
+10. courserating_Medium=False 897 ==> attendance_High=True 875    <conf:(0.98)> lift:(1) lev:(0) [0] conv:(0.96)
+
